@@ -152,6 +152,8 @@ details.sq.tS{border-color:var(--gold)}
 .day.mine{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
 .evc.mine{border-color:var(--good)}
 .tag.reg{color:var(--good);border-color:var(--good)}
+.evl{display:block;width:100%;font:600 9px/1.15 var(--body);padding:1px 2px;border-left:2px solid var(--muted);color:var(--text);overflow-wrap:anywhere;text-align:left}.evl.nx{border-color:var(--good)}.evl.sk{border-color:var(--gold)}.evl.pr{border-color:#5b9bd5}.evl.more{border:0;color:var(--muted)}
+.day{min-height:64px}
 .dots{display:flex;flex-wrap:wrap;gap:2px} .dots i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .dots i.nx{background:var(--good)} .dots i.sk{background:var(--gold)} .dots i.pr{background:#5b9bd5}
 .cnt{font-size:11px;color:var(--muted);margin-top:auto}
@@ -221,7 +223,7 @@ pa.append(el('p','meta',D.pastNote));
 g.append(up,pa);s.append(g)})();
 
 // Local
-(()=>{const s=$('local');head(s,'Local events','Within 25 km of Carrum Downs. Tap a day to pop out its events, then tap an event for its page.');
+(()=>{const s=$('local');head(s,'Local events','Within 25 km of Carrum Downs. Each day lists time, venue and players registered/capacity (p = players). Tap a day for full details.');
 const ev=D.local;const mons=[...new Set(ev.map(e=>e.d.slice(0,7)))];
 let cur=mons.includes(new Date().toISOString().slice(0,7))?new Date().toISOString().slice(0,7):mons[0];let sel=null;
 const bar=el('div','calbar');const prev=el('button','btn ghost','Prev'),next=el('button','btn ghost','Next'),ttl=el('h2','calttl'),tod=el('button','btn ghost','Today');
@@ -238,7 +240,7 @@ const first=(new Date(y,m-1,1).getDay()+6)%7;for(let i=0;i<first;i++)grid.append
 const dim=new Date(y,m,0).getDate();const today=new Date().toISOString().slice(0,10);let pos=first;
 
 for(let d=1;d<=dim;d++){const ds=cur+'-'+String(d).padStart(2,'0');const es=ev.filter(e=>e.d===ds);const c=el('button','day'+(es.some(e=>(D.mine||[]).includes(e.id))?' mine':'')+(es.length?' has':'')+(ds===today?' today':'')+(ds===sel?' sel':''));c.append(el('span','dn',String(d)));
-if(es.length){const dots=el('span','dots');es.slice(0,6).forEach(e=>{const i=el('i');i.className=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';dots.append(i)});c.append(dots,el('span','cnt',String(es.length)))}
+if(es.length){const dots=el('span','dots');es.slice(0,6).forEach(e=>{const i=el('i');i.className=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';dots.append(i)});c.append(dots);const so=es.slice().sort((a,b)=>(a.t||'z').localeCompare(b.t||'z'));so.slice(0,3).forEach(e=>{const k=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';const n=e.reg!=null?e.reg:0;c.append(el('span','evl '+k,(e.t?e.t.replace(':00','').replace(/^0/,'')+' ':'')+e.v+' \u00b7 '+n+(e.cap?'/'+e.cap:'')+'p'))});if(so.length>3)c.append(el('span','evl more','+'+(so.length-3)+' more'))}
 c.onclick=()=>{sel=ds;render();openPop()};grid.append(c);pos++}
 
 }
