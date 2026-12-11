@@ -195,6 +195,7 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const fmt=s=>new Date(s+'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const ymd=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const days=s=>Math.round((new Date(s+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
 const when=s=>{const n=days(s);return n<0?'past':n===0?'today':n===1?'tomorrow':'in '+n+' days'};
 const wrCls=w=>w>=52?'good':w>=48?'warn':'bad';
@@ -240,7 +241,7 @@ const toggleGo=(id,on)=>{let g=GO().slice();g=g.filter(x=>x!==id);if(on)g.push(i
 // Local
 (()=>{const s=$('local');head(s,'Local events','Within 25 km of Carrum Downs. Each day lists time, venue and players registered/capacity (p = players). Tap a day for full details.');
 const ev=D.local;const mons=[...new Set(ev.map(e=>e.d.slice(0,7)))];
-let cur=mons.includes(new Date().toISOString().slice(0,7))?new Date().toISOString().slice(0,7):mons[0];let sel=null;
+let cur=mons.includes(ymd().slice(0,7))?ymd().slice(0,7):mons[0];let sel=null;
 const bar=el('div','calbar');const prev=el('button','btn ghost','Prev'),next=el('button','btn ghost','Next'),ttl=el('h2','calttl'),tod=el('button','btn ghost','Today');
 bar.append(prev,ttl,next,tod);const grid=el('div','cal');
 const fd=d=>new Date(d+'T00:00:00');
@@ -252,7 +253,7 @@ a.append(el('span','chip'+(full?' full':''),full?'Full':(e.reg!=null?e.reg+'/'+(
 function render(){const [y,m]=cur.split('-').map(Number);ttl.textContent=new Date(y,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'});grid.textContent='';
 ['M','T','W','T','F','S','S'].forEach(x=>grid.append(el('div','dow',x)));
 const first=(new Date(y,m-1,1).getDay()+6)%7;for(let i=0;i<first;i++)grid.append(el('div','day off'));
-const dim=new Date(y,m,0).getDate();const today=new Date().toISOString().slice(0,10);let pos=first;
+const dim=new Date(y,m,0).getDate();const today=ymd();let pos=first;
 
 for(let d=1;d<=dim;d++){const ds=cur+'-'+String(d).padStart(2,'0');const es=ev.filter(e=>e.d===ds);const c=el('button','day'+(es.some(e=>GO().includes(e.id))?' mine':'')+(es.length?' has':'')+(ds===today?' today':'')+(ds===sel?' sel':''));c.append(el('span','dn',String(d)));
 if(es.length){const dots=el('span','dots');es.slice(0,6).forEach(e=>{const i=el('i');i.className=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';dots.append(i)});c.append(dots);const so=es.slice().sort((a,b)=>(a.t||'z').localeCompare(b.t||'z'));so.slice(0,3).forEach(e=>{const k=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';const n=e.reg!=null?e.reg:0;c.append(el('span','evl '+k,(e.t?e.t.replace(':00','').replace(/^0/,'')+' ':'')+e.v+' \u00b7 '+n+(e.cap?'/'+e.cap:'')+'p'))});if(so.length>3)c.append(el('span','evl more','+'+(so.length-3)+' more'))}
@@ -265,7 +266,7 @@ function openPop(){pb.textContent='';const x=el('button','popx','Close');x.oncli
 pop.onclick=e=>{if(e.target===pop)closePop()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop()});
 prev.onclick=()=>{const i=mons.indexOf(cur);if(i>0){cur=mons[i-1];sel=null;render()}};
 next.onclick=()=>{const i=mons.indexOf(cur);if(i<mons.length-1){cur=mons[i+1];sel=null;render()}};
-tod.onclick=()=>{const n=new Date().toISOString().slice(0,10);if(mons.includes(n.slice(0,7))){cur=n.slice(0,7);sel=n;render()}};
+tod.onclick=()=>{const n=ymd();if(mons.includes(n.slice(0,7))){cur=n.slice(0,7);sel=n;render()}};
 const key=el('div','key');[['var(--good)','Nexus Night'],['#fff','Green outline: you are registered'],['var(--gold)','Skirmish, Cup or Challenge'],['#5b9bd5','Pre-Rift']].forEach(([c,x])=>{const k=el('span','k');const i=el('i');i.style.background=c;k.append(i,el('span',0,x));key.append(k)});
 s.append(bar,key,grid,el('p','empty',D.localNote+' To refresh, ask Claude to update the hub.'));render()})();
 
