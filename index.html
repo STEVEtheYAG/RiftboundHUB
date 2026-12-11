@@ -157,7 +157,7 @@ details.sq.tS{border-color:var(--gold)}
 .tag.reg{color:var(--good);border-color:var(--good)}
 .evl{display:block;width:100%;font:600 9px/1.15 var(--body);padding:1px 2px;border-left:2px solid var(--muted);color:var(--text);overflow-wrap:anywhere;text-align:left}.evl.nx{border-color:var(--good)}.evl.sk{border-color:var(--gold)}.evl.pr{border-color:#5b9bd5}.evl.more{border:0;color:var(--muted)}
 .day{min-height:64px}
-.cmp{margin-bottom:14px}.cmprow{display:flex;gap:8px;align-items:center;margin:8px 0}.cmprow select{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.verdict .sum{grid-column:1/-1;margin:0}.cmpout .two{grid-template-columns:1fr 1fr}
+.cmp{margin-bottom:14px}.cmprow{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.cmpcol{flex:1;min-width:0}.cmpcol .meta{display:block;margin-bottom:3px}.tips{margin:4px 0 8px;padding-left:18px;font-size:13px;line-height:1.4}.tips li{margin-bottom:3px}.p1{border-color:var(--gold)}.cmprow select{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.verdict .sum{grid-column:1/-1;margin:0}.cmpout .two{grid-template-columns:1fr 1fr}
 .show{background:var(--bg);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin:8px 0}.show h3{margin:4px 0}.fld{margin:8px 0}.fld h4{margin:0 0 4px;font:600 13px var(--body);color:var(--gold)}.tbls summary{cursor:pointer;color:var(--gold);padding:6px 0}.tsearch{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;margin:6px 0}.tlist{max-height:320px;overflow:auto}.trow{display:grid;grid-template-columns:34px 1fr 18px 1fr;gap:4px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}.trow i{color:var(--muted);font-style:normal}
 .aw{display:flex;justify-content:space-between;gap:8px;margin-top:4px}.why{font-size:11px;color:var(--muted);margin:-2px 0 4px}
 .going{display:block;font-size:13px;margin:-4px 0 10px;padding:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text)}.going input{margin-right:6px}
@@ -311,7 +311,7 @@ s.append(el('p','empty','Win % and field share from riftdecks. '+D.cardsNote))
 const cmpNames=names.filter(n=>D.cards&&D.cards[n]);
 const cb=el('div','box cmp');cb.append(el('h2',0,'Compare two legends'),el('p','meta','Pick a legend on each side. Win % is from riftdecks matches; Card text is from Piltover Archive. The hold-for picks match each card\u2019s effect against the opponent\u2019s most common cards, so treat them as a starting point.'));
 const sa=document.createElement('select'),sb=document.createElement('select');[sa,sb].forEach((x,i)=>{cmpNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;x.append(o)});x.value=cmpNames[i===0?1:5]||cmpNames[i]});sa.value="Kai'sa";sb.value='Nasus';
-const row=el('div','cmprow');row.append(sa,el('span','meta','vs'),sb);cb.append(row);const out=el('div','cmpout');cb.append(out);
+const row=el('div','cmprow');const l1=el('span','meta','Player 1 (you)'),l2=el('span','meta','Player 2 (opponent)');const c1=el('div','cmpcol'),c2=el('div','cmpcol');c1.append(l1,sa);c2.append(l2,sb);row.append(c1,c2);cb.append(row);const out=el('div','cmpout');cb.append(out);
 const nm=n=>n==="Kai'sa"?"Kai'Sa":n;
 const GEAR=new Set(['Brittle Steel','Thermo Beam','Pickpocket']),SWEEP=new Set(['Bellows Breath','Icathian Rain','Singularity']);
 function profile(op){const ci=D.cinfo||{},rows=D.cards[op].main;const dom={};let tot=0,gear=0,cheap=0;rows.forEach(r=>{const x=ci[r[0]];if(!x)return;const w=r[1]/100*(r[2]||1);tot+=w;x[0].forEach(c=>dom[c]=(dom[c]||0)+w);if(x[1]==='G')gear+=w;if(x[1]==='U'&&x[2]<=3)cheap+=w});Object.keys(dom).forEach(k=>dom[k]=tot?dom[k]/tot:0);return {dom,gear,cheap}}
@@ -322,30 +322,42 @@ function renderCmp(){out.textContent='';const A=sa.value,B=sb.value;if(A===B){ou
   const wb=100-wa;v.append(el('div','big '+wrCls(wa),nm(A)+' wins '+wa+'%'),el('div','big '+wrCls(wb),nm(B)+' wins '+wb+'%'));
   v.append(el('p','sum',nm(A)+' loses '+wb+'% of games in this matchup and '+nm(B)+' loses '+wa+'%. '+(Math.abs(wa-50)<=3?'Close to even.':(wa>50?nm(A):nm(B))+' is favoured.')+' Based on '+n+' matches'+(n<30?' (small sample, treat with care).':'.')))}
  out.append(v);const two=el('div','two');
- [[A,B],[B,A]].forEach(([me,op])=>{const p=el('div','pnl');const cd=D.cards[me],od=D.cards[op];const ci=D.cinfo||{},tx=D.ctext||{};p.append(el('h4',0,nm(me)+' vs '+nm(op)));
-  const pr=profile(op);const oc=od.main.slice(0,10).map(r=>({n:r[0],pc:r[1],i:ci[r[0]]||[[],'?',0,[],'']}));
-  const ofilter=f=>oc.filter(f).map(x=>x.n);
-  /* be aware */
-  p.append(el('div','meta','Cards to be aware of from '+nm(op)+':'));const aw=el('div','cl');
-  od.main.slice(0,5).forEach(r=>{const x=el('div','aw');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));aw.append(x);if(tx[r[0]])aw.append(el('div','why',tx[r[0]]))});p.append(aw);
-  const hid=ofilter(c=>/H/.test(c.i[4])),isCtr=n=>/^Reaction: counter/i.test(tx[n]||''),ctr=oc.filter(c=>isCtr(c.n)).map(c=>c.n),rx=oc.filter(c=>/^Reaction/i.test(tx[c.n]||'')&&!isCtr(c.n)&&!hid.includes(c.n)).map(c=>c.n),df=oc.filter(c=>/Deflect/.test(tx[c.n]||'')).map(c=>c.n);
-  const notes=[];if(hid.length)notes.push('Hidden cards that can ambush you: '+hid.slice(0,3).join(', '));if(ctr.length)notes.push('Counterspells, so bait or wait before your key spell: '+ctr.slice(0,3).join(', '));if(rx.length)notes.push('Reaction tricks mid-combat: '+rx.slice(0,3).join(', '));if(df.length)notes.push('Deflect: you pay extra to target '+df.slice(0,2).join(', '));
-  const top=Object.entries(pr.dom).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>Math.round(v*100)+'% '+k).join(', ');notes.unshift('Colours in its common cards (a card can have two): '+top);
-  notes.forEach(t=>p.append(el('p','why',t)));
-  /* hold */
-  const hold=[];const seen=new Set();
-  cd.main.slice(0,10).concat(cd.sb.slice(0,8)).forEach(r=>{if(seen.has(r[0]))return;seen.add(r[0]);const x=ci[r[0]],t=tx[r[0]]||'';let why=null;
-   if(x&&x[3].length){const hit=x[3].filter(dm=>(pr.dom[dm]||0)>=0.2);if(hit.length){const nmz=ofilter(c=>c.i[0].includes(hit[0])&&c.i[1]==='U').slice(0,2);why='hold for their '+hit[0]+' units'+(nmz.length?' like '+nmz.join(' and '):'')}}
-   else if(/kill (all |a |up to one |an enemy )?gear/i.test(t)||GEAR.has(r[0])){const g=ofilter(c=>c.i[1]==='G');if(pr.gear>=2.5&&g.length)why='hold for their gear: '+g.slice(0,3).join(', ')}
-   else if(SWEEP.has(r[0])){const u=ofilter(c=>c.i[1]==='U'&&c.i[2]<=3);if(pr.cheap>=8&&u.length)why='hold for their cheap units: '+u.slice(0,3).join(', ')}
-   else if(/^Reaction: counter/i.test(t)){const sp=oc.filter(c=>c.i[1]==='S'&&c.i[2]>=3).map(c=>c.n).slice(0,2);if(sp.length)why='hold to counter their key spells: '+sp.join(', ')}
-   if(why)hold.push([r,why])});
-  p.append(el('div','meta','Cards to hold for this matchup:'));const hw=el('div','cl');
-  hold.slice(0,6).forEach(([r,why])=>{const x=el('div','cr');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));hw.append(x);hw.append(el('div','why',why))});
-  if(!hold.length)hw.append(el('p','empty','Nothing in this list clearly answers '+nm(op)+'. Play your normal plan.'));p.append(hw);
-  if(cd.bf&&cd.bf.length){const w3=el('div','cl');cd.bf.slice(0,3).forEach(r=>{const x=el('div','cr');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));w3.append(x)});p.append(el('div','meta','Common battlefields:'),w3)}
-  p.append(el('p','empty pfoot','From '+cd.n+' '+nm(me)+' and '+od.n+' '+nm(op)+' community decks. Card text is from Piltover Archive; picks are my reading, not tested.'));
-  two.append(p)});out.append(two)}
+ const ci=D.cinfo||{},tx=D.ctext||{};const pr=profile(B);const od=D.cards[B],cd=D.cards[A];
+ const oc=od.main.slice(0,10).map(r=>({n:r[0],pc:r[1],i:ci[r[0]]||[[],'?',0,[],'']}));const ofilter=f=>oc.filter(f).map(x=>x.n);
+ const cl=(rows)=>{const w=el('div','cl');rows.forEach(r=>{const x=el('div','cr');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));w.append(x)});return w};
+ /* Player 1: advice */
+ const p1=el('div','pnl p1');p1.append(el('h4',0,'Player 1: you, '+nm(A)));
+ const hold=[];const seen=new Set();
+ cd.main.slice(0,10).concat(cd.sb.slice(0,8)).forEach(r=>{if(seen.has(r[0]))return;seen.add(r[0]);const x=ci[r[0]],t=tx[r[0]]||'';let why=null;
+  if(x&&x[3].length){const hit=x[3].filter(dm=>(pr.dom[dm]||0)>=0.2);if(hit.length){const nmz=ofilter(c=>c.i[0].includes(hit[0])&&c.i[1]==='U').slice(0,2);why='hold for their '+hit[0]+' units'+(nmz.length?' like '+nmz.join(' and '):'')}}
+  else if(/kill (all |a |up to one |an enemy )?gear/i.test(t)||GEAR.has(r[0])){const g=ofilter(c=>c.i[1]==='G');if(pr.gear>=2.5&&g.length)why='hold for their gear: '+g.slice(0,3).join(', ')}
+  else if(SWEEP.has(r[0])){const u=ofilter(c=>c.i[1]==='U'&&c.i[2]<=3);if(pr.cheap>=8&&u.length)why='hold for their cheap units: '+u.slice(0,3).join(', ')}
+  else if(/^Reaction: counter/i.test(t)){const sp=oc.filter(c=>c.i[1]==='S'&&c.i[2]>=3).map(c=>c.n).slice(0,2);if(sp.length)why='hold to counter their key spells: '+sp.join(', ')}
+  if(why)hold.push([r,why])});
+ p1.append(el('div','meta','Cards to hold for this matchup:'));const hw=el('div','cl');
+ hold.slice(0,6).forEach(([r,why])=>{const x=el('div','cr');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));hw.append(x);hw.append(el('div','why',why))});
+ if(!hold.length)hw.append(el('p','empty','Nothing in your common cards clearly answers '+nm(B)+'. Play your normal plan.'));p1.append(hw);
+ p1.append(el('div','meta','Your core cards, keep these in the matchup:'));const kc=el('div','cl');cd.main.slice(0,4).forEach(r=>{const x=el('div','aw');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));kc.append(x);if(tx[r[0]])kc.append(el('div','why',tx[r[0]]))});p1.append(kc);
+ if(cd.bf&&cd.bf.length)p1.append(el('div','meta','Your common battlefields:'),cl(cd.bf.slice(0,3)));
+ p1.append(el('p','empty pfoot','From '+cd.n+' '+nm(A)+' community decks. Card text from Piltover Archive; picks are my reading, not tested.'));
+ /* Player 2: how to handle */
+ const p2=el('div','pnl p2');p2.append(el('h4',0,'Player 2: '+nm(B)+', how to handle it'));
+ const hid=ofilter(c=>/H/.test(c.i[4])),isCtr=n=>/^Reaction: counter/i.test(tx[n]||''),ctr=oc.filter(c=>isCtr(c.n)).map(c=>c.n),rx=oc.filter(c=>/^Reaction/i.test(tx[c.n]||'')&&!isCtr(c.n)&&!hid.includes(c.n)).map(c=>c.n),df=oc.filter(c=>/Deflect/.test(tx[c.n]||'')).map(c=>c.n),swp=oc.filter(c=>c.i[1]==='S'&&/W/.test(c.i[4])).map(c=>c.n),gr=ofilter(c=>c.i[1]==='G');
+ const tips=[];
+ if(wa!=null)tips.push(wa<47?'You are the underdog here ('+wa+'% for you). Aim for the plays that beat their best cards, and do not rely on a long game.':wa>53?'You are favoured here ('+wa+'% for you). Keep it simple and avoid giving them a swing turn.':'About even. The small plays decide it, like battlefield choice and what you hold back.');
+ if(ctr.length)tips.push('They run counterspells ('+ctr.slice(0,2).join(', ')+'). Bait with a cheaper spell before your key one.');
+ if(hid.length)tips.push('They have Hidden cards ('+hid.slice(0,3).join(', ')+'). An empty battlefield may not be safe, because Hidden cards play for 0 later.');
+ if(rx.length)tips.push('Watch combat tricks ('+rx.slice(0,2).join(', ')+'). Do not commit to a fight that a quick Might change flips.');
+ if(df.length)tips.push('Targeting '+df.slice(0,2).join(', ')+' costs extra (Deflect). Plan removal for something else first.');
+ if(swp.length)tips.push('They can clear boards ('+swp.slice(0,2).join(', ')+'). Do not overcommit units at one battlefield.');
+ if(gr.length&&pr.gear>=2.5)tips.push('They rely on gear ('+gr.slice(0,2).join(', ')+'), so gear removal has targets.');
+ const tl=el('ul','tips');tips.forEach(t=>tl.append(el('li',0,t)));p2.append(tl);
+ p2.append(el('div','meta','Their cards to be aware of:'));const aw=el('div','cl');
+ od.main.slice(0,5).forEach(r=>{const x=el('div','aw');const cn=el('span','cn',r[0]);cardLink(cn,r[0]);x.append(cn,el('span','cp',r[1]+'%'));aw.append(x);if(tx[r[0]])aw.append(el('div','why',tx[r[0]]))});p2.append(aw);
+ const top=Object.entries(pr.dom).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>Math.round(v*100)+'% '+k).join(', ');p2.append(el('p','why','Colours in their common cards (a card can have two): '+top));
+ if(od.bf&&od.bf.length)p2.append(el('div','meta','Their common battlefields:'),cl(od.bf.slice(0,3)));
+ p2.append(el('p','empty pfoot','From '+od.n+' '+nm(B)+' community decks.'));
+ two.append(p1,p2);out.append(two)}
 sa.onchange=sb.onchange=renderCmp;renderCmp();s.insertBefore(cb,s.querySelector('.key').nextSibling);
 })();
 
