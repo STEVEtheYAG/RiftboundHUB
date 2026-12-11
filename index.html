@@ -157,6 +157,7 @@ details.sq.tS{border-color:var(--gold)}
 .cmp{margin-bottom:14px}.cmprow{display:flex;gap:8px;align-items:center;margin:8px 0}.cmprow select{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.verdict .sum{grid-column:1/-1;margin:0}.cmpout .two{grid-template-columns:1fr 1fr}
 .show{background:var(--bg);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;margin:8px 0}.show h3{margin:4px 0}.fld{margin:8px 0}.fld h4{margin:0 0 4px;font:600 13px var(--body);color:var(--gold)}.tbls summary{cursor:pointer;color:var(--gold);padding:6px 0}.tsearch{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;margin:6px 0}.tlist{max-height:320px;overflow:auto}.trow{display:grid;grid-template-columns:34px 1fr 18px 1fr;gap:4px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}.trow i{color:var(--muted);font-style:normal}
 .why{font-size:11px;color:var(--muted);margin:-2px 0 4px}
+.going{display:block;font-size:13px;margin:-4px 0 10px;padding:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text)}.going input{margin-right:6px}
 .dots{display:flex;flex-wrap:wrap;gap:2px} .dots i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .dots i.nx{background:var(--good)} .dots i.sk{background:var(--gold)} .dots i.pr{background:#5b9bd5}
 .cnt{font-size:11px;color:var(--muted);margin-top:auto}
@@ -229,6 +230,10 @@ if(m.field)d.append(el('div','meta','Most played: '+m.field));d.append(el('p','s
 pa.append(el('p','meta',D.pastNote));
 g.append(up,pa);s.append(g)})();
 
+// Going
+const GO=()=>store.get('going',null)||D.mine||[];
+window.__nextEv=()=>{};
+const toggleGo=(id,on)=>{let g=GO().slice();g=g.filter(x=>x!==id);if(on)g.push(id);store.set('going',g);window.__nextEv()};
 // Local
 (()=>{const s=$('local');head(s,'Local events','Within 25 km of Carrum Downs. Each day lists time, venue and players registered/capacity (p = players). Tap a day for full details.');
 const ev=D.local;const mons=[...new Set(ev.map(e=>e.d.slice(0,7)))];
@@ -238,15 +243,15 @@ bar.append(prev,ttl,next,tod);const grid=el('div','cal');
 const fd=d=>new Date(d+'T00:00:00');
 const panel=()=>{const es=ev.filter(e=>e.d===sel).sort((a,b)=>(a.t||'z').localeCompare(b.t||'z'));const p=el('div','dpanel');p.append(el('h3','lh',fmt(sel)+' · '+es.length+' event'+(es.length===1?'':'s')));
 es.forEach(e=>{const a=document.createElement('a');a.className='evc';if(e.u.startsWith('https://')){a.href=e.u;a.target='_blank';a.rel='noopener'}
-const full=e.reg!=null&&e.cap!=null&&e.reg>=e.cap;const mine=(D.mine||[]).includes(e.id);if(mine)a.classList.add('mine');
+const full=e.reg!=null&&e.cap!=null&&e.reg>=e.cap;const mine=GO().includes(e.id);if(mine)a.classList.add('mine');
 if(mine)a.append(el('span','tag reg','Registered'));
-a.append(el('span','chip'+(full?' full':''),full?'Full':(e.reg!=null?e.reg+'/'+(e.cap||'?'):(e.cap?'0/'+e.cap:'Open'))),el('h3',0,e.ty+' \u00b7 '+(e.t||'time TBC')),el('div','meta',e.v+', '+e.c+' \u00b7 '+e.km+' km'),el('div','meta',(e.pr!=null?'$'+e.pr:'Price TBC')+' \u00b7 Open event page'));p.append(a)});return p};
+a.append(el('span','chip'+(full?' full':''),full?'Full':(e.reg!=null?e.reg+'/'+(e.cap||'?'):(e.cap?'0/'+e.cap:'Open'))),el('h3',0,e.ty+' \u00b7 '+(e.t||'time TBC')),el('div','meta',e.v+', '+e.c+' \u00b7 '+e.km+' km'),el('div','meta',(e.pr!=null?'$'+e.pr:'Price TBC')+' \u00b7 Open event page'));const w=el('div','evw');w.append(a);const lab=document.createElement('label');lab.className='going';const cbx=document.createElement('input');cbx.type='checkbox';cbx.checked=GO().includes(e.id);cbx.onchange=()=>{toggleGo(e.id,cbx.checked);render();pop.hidden=false;openPop()};lab.append(cbx,document.createTextNode(' I\u2019m going'));w.append(lab);p.append(w)});return p};
 function render(){const [y,m]=cur.split('-').map(Number);ttl.textContent=new Date(y,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'});grid.textContent='';
 ['M','T','W','T','F','S','S'].forEach(x=>grid.append(el('div','dow',x)));
 const first=(new Date(y,m-1,1).getDay()+6)%7;for(let i=0;i<first;i++)grid.append(el('div','day off'));
 const dim=new Date(y,m,0).getDate();const today=new Date().toISOString().slice(0,10);let pos=first;
 
-for(let d=1;d<=dim;d++){const ds=cur+'-'+String(d).padStart(2,'0');const es=ev.filter(e=>e.d===ds);const c=el('button','day'+(es.some(e=>(D.mine||[]).includes(e.id))?' mine':'')+(es.length?' has':'')+(ds===today?' today':'')+(ds===sel?' sel':''));c.append(el('span','dn',String(d)));
+for(let d=1;d<=dim;d++){const ds=cur+'-'+String(d).padStart(2,'0');const es=ev.filter(e=>e.d===ds);const c=el('button','day'+(es.some(e=>GO().includes(e.id))?' mine':'')+(es.length?' has':'')+(ds===today?' today':'')+(ds===sel?' sel':''));c.append(el('span','dn',String(d)));
 if(es.length){const dots=el('span','dots');es.slice(0,6).forEach(e=>{const i=el('i');i.className=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';dots.append(i)});c.append(dots);const so=es.slice().sort((a,b)=>(a.t||'z').localeCompare(b.t||'z'));so.slice(0,3).forEach(e=>{const k=e.ty==='Pre-Rift'?'pr':/Skirmish|Cup|Challenge/.test(e.ty)?'sk':'nx';const n=e.reg!=null?e.reg:0;c.append(el('span','evl '+k,(e.t?e.t.replace(':00','').replace(/^0/,'')+' ':'')+e.v+' \u00b7 '+n+(e.cap?'/'+e.cap:'')+'p'))});if(so.length>3)c.append(el('span','evl more','+'+(so.length-3)+' more'))}
 c.onclick=()=>{sel=ds;render();openPop()};grid.append(c);pos++}
 
@@ -338,7 +343,7 @@ D.rules.forEach(r=>{const c=el('div','card');c.append(el('div',0));c.firstChild.
 
 // Prepare
 (()=>{const s=$('prep');head(s,'Plan and prepare','Pick your legend, paste your list, see how it lines up.');
-const me=D.local.filter(e=>(D.mine||[]).includes(e.id)&&days(e.d)>=0).sort((a,b)=>a.d.localeCompare(b.d))[0];if(me){const nb=el('div','card nextev');nb.append(el('span','tag reg','Your next event'),el('h3',0,me.ty+' at '+me.v),el('div','meta',fmt(me.d)+' \u00b7 '+me.t+' \u00b7 '+when(me.d)+' \u00b7 '+me.c));s.append(nb)}
+const nbw=el('div');s.append(nbw);window.__nextEv=()=>{nbw.textContent='';const me=D.local.filter(e=>GO().includes(e.id)&&days(e.d)>=0).sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||'')))[0];if(me){const nb=el('div','card nextev');nb.append(el('span','tag reg','Your next event'),el('h3',0,me.ty+' at '+me.v),el('div','meta',fmt(me.d)+' \u00b7 '+me.t+' \u00b7 '+when(me.d)+' \u00b7 '+me.c));nbw.append(nb)}else nbw.append(el('p','empty','No event ticked yet. Tick "I\u2019m going" on a day in the Local tab.'))};window.__nextEv();
 let decks=store.get('decks',[]);
 const sel=el('select');sel.id='leg';D.legends.forEach(l=>{const o=el('option',0,l.name);o.value=l.name;sel.append(o)});
 const dsel=el('select');dsel.id='saved';
